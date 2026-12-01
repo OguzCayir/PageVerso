@@ -77,7 +77,8 @@ cd PageVerso
 ./build.sh install
 ```
 
-**Windows:** `./build.ps1` with JDK 25 and Maven. It's the same Java code but I don't have a Windows PC, so **I haven't tested it**.
+**Windows:** `./build.ps1` with JDK 25 and Maven. It's the same Java code. GitHub builds it and runs the tests on Windows, but I don't have a Windows PC,
+so **nobody has tried the window itself yet**.
 
 For the optional OCR check: `brew install tesseract`.
 
