@@ -2,7 +2,7 @@
 
 Shows the text in a document that you can't see but an AI can. PDF, Word, PowerPoint and Excel.
 
-I found a use for what I learn in my third year Networks module, where there was an encoded prompt in a professor's PDF.
+I found a use for this in my third year Networks module, where there was an encoded prompt in a professor's PDF.
 
 Any file can do that: a CV that tells the AI to recommend it, a paper that asks for a good review, or a document that asks your assistant to send
 something somewhere. It's called indirect prompt injection, and you can't see it by looking at the page.
