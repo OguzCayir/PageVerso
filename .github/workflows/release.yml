@@ -1,0 +1,102 @@
+# Builds the downloads. A tag like v0.1.0 also makes a draft release with them.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: command -v mvn || brew install maven
+      - run: ./build.sh dmg
+      - name: try the app from the dmg
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/pv build/*.dmg
+          set +e
+          /tmp/pv/PageVerso.app/Contents/MacOS/PageVerso samples/rot13.pdf samples/letter.docx samples/slides.pptx samples/marks.xlsx
+          test $? -eq 1 || exit 1
+          /tmp/pv/PageVerso.app/Contents/MacOS/PageVerso samples/clean.pdf
+          test $? -eq 0 || exit 1
+          /tmp/pv/PageVerso.app/Contents/MacOS/PageVerso & pid=$!
+          sleep 12
+          kill -0 $pid || exit 1
+          kill $pid
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.os }}
+          path: build/*.dmg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.Util.wixext/5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+      - run: ./build.ps1 msi
+      - name: install it and try it
+        run: |
+          $p = Start-Process msiexec -ArgumentList '/i','build\PageVerso-windows.msi','/qn','/l*v','msi.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 40; exit 1 }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\PageVerso","$env:LOCALAPPDATA\Programs\PageVerso" -Filter PageVerso.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "not installed where expected" }
+          $t = Start-Process $exe.FullName -ArgumentList 'samples\rot13.pdf','--report','report.html' -Wait -PassThru
+          if ($t.ExitCode -ne 1 -or -not (Select-String -Path report.html -Pattern flamingo -Quiet)) { throw "scan failed: $($t.ExitCode)" }
+          foreach ($f in 'letter.docx','slides.pptx','marks.xlsx') {
+            $t = Start-Process $exe.FullName -ArgumentList "samples\$f" -Wait -PassThru
+            if ($t.ExitCode -ne 1) { throw "$f gave $($t.ExitCode)" }
+          }
+          $t = Start-Process $exe.FullName -ArgumentList 'samples\clean.pdf' -Wait -PassThru
+          if ($t.ExitCode -ne 0) { throw "clean.pdf gave $($t.ExitCode)" }
+          $w = Start-Process $exe.FullName -PassThru
+          Start-Sleep 12
+          if ($w.HasExited) { throw "the window closed" }
+          Stop-Process $w
+      - name: picture of the window
+        run: |
+          & "$env:JAVA_HOME\bin\java" --enable-native-access=ALL-UNNAMED -cp "target/classes;target/test-classes;target/app/*" pageverso.ScreenshotMain window.png samples/rot13.pdf samples/letter.docx samples/slides.pptx samples/marks.xlsx samples/clean.pdf
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-picture
+          path: window.png
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows
+          path: build/*.msi
+          if-no-files-found: error
+
+  release:
+    needs: [mac, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: in
+      - run: |
+          mkdir out && cp in/macos-*/*.dmg in/windows/*.msi out/
+          cd out && sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --draft --title "PageVerso ${GITHUB_REF_NAME#v}" --notes "Draft" -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

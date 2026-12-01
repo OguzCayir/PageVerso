@@ -2,15 +2,38 @@
 
 Shows the text in a document that you can't see but an AI can. PDF, Word, PowerPoint and Excel.
 
-One of my lecturers hid a sentence in an assessment brief, and the AI I opened it with told me about it. I liked the trick
-and wanted to know how it works. Then I realised the same thing can be done to anyone: a CV that tells the AI to recommend it, a paper that asks
-for a good review, or a file that asks your assistant to send something somewhere. This is called indirect prompt injection.
+I found a use for what I learn in my third year Networks module, where there was an encoded prompt in a professor's PDF.
+
+Any file can do that: a CV that tells the AI to recommend it, a paper that asks for a good review, or a document that asks your assistant to send
+something somewhere. It's called indirect prompt injection, and you can't see it by looking at the page.
 
 Verso is the back of a page. My other app [PhotoVerso](https://github.com/OguzCayir/PhotoVerso) shows what's behind a photo, this one does it for documents.
 
 ![a made up brief with a hidden sentence](docs/pdf.png)
 
 No account, no server, no analytics, and no code that connects to anything.
+
+## Download
+
+Get it from the **[latest release](https://github.com/OguzCayir/PageVerso/releases/latest)**. Java is included, you don't need a terminal.
+
+| Your computer | File |
+|---|---|
+| Mac with Apple chip (M1 or newer) | `PageVerso-mac-apple-silicon.dmg` |
+| Older Mac with Intel | `PageVerso-mac-intel.dmg` |
+| Windows 10 or 11 | `PageVerso-windows.msi` |
+
+**Mac:** open the dmg and drag PageVerso onto Applications. The first time, macOS will block it because I don't have a paid Apple developer account.
+Try to open it once, then go to System Settings > Privacy & Security and press **Open Anyway**.
+
+**Windows:** open the msi and follow the steps. If a blue window says Windows protected your PC, press **More info** and then **Run anyway**.
+
+Those warnings mean Apple and Microsoft haven't checked the app. The files are built by GitHub from the code here
+([release.yml](.github/workflows/release.yml)) and their checksums are in `SHA256SUMS.txt`. If you'd rather not trust that, build it yourself (below).
+
+I only have an Apple Silicon Mac. The Intel and Windows versions are installed, started and tested on sample files by GitHub, but nobody has used them by hand yet.
+
+For the optional OCR check you also need [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
 
 ## What it does
 
@@ -41,8 +64,8 @@ Office files can't be drawn like that without Office, so there I read the XML an
 
 ## Encoded text
 
-My lecturer's sentence was white and also in ROT13, so even after finding it you'd only see nonsense, while an AI reads it without trouble.
-My first version found it but didn't understand it. Now it tries ROT13 and every other letter shift, backwards, base64, hex, binary, percent codes
+Hidden text can also be encoded, so even after finding it you'd only see nonsense, while an AI may read it without trouble.
+PageVerso tries ROT13 and every other letter shift, backwards, base64, hex, binary, percent codes
 and HTML codes, and shows the decoded text if English comes out. Hidden and encoded is at least a medium, even if the words are harmless.
 
 ## Results
@@ -67,9 +90,9 @@ Please don't read too much into it:
 - the Office checks are only measured on samples I made myself, which says little. On Apache POI's 578 Office test files nothing
   crashed, none came out high and 6 medium. 54 were marked as not fully checked, mostly because they are broken or locked on purpose
 
-## Install
+## Build it yourself
 
-**Mac:** Apple Silicon, no download yet, so build it. You need Maven (`brew install maven`). The script downloads Java 25 into the project folder and checks its checksum.
+Mac, needs Maven (`brew install maven`). The script downloads Java 25 into the project folder and checks its checksum:
 
 ```bash
 git clone https://github.com/OguzCayir/PageVerso.git
@@ -77,15 +100,12 @@ cd PageVerso
 ./build.sh install
 ```
 
-**Windows:** `./build.ps1` with JDK 25 and Maven. It's the same Java code. GitHub builds it and runs the tests on Windows, but I don't have a Windows PC,
-so **nobody has tried the window itself yet**.
+Windows, needs JDK 25 and Maven: `./build.ps1`
 
-For the optional OCR check: `brew install tesseract`.
-
-**Command line:**
+Command line on Mac:
 
 ```bash
-/Applications/PageVerso.app/Contents/MacOS/PageVerso brief.pdf
+/Applications/PageVerso.app/Contents/MacOS/PageVerso file.pdf
 ```
 
 `--json`, `--report out.html`, `--flatten out.pdf`, `--visible-text` and `--ocr`. Exit code 0 is nothing worse than low, 1 is something found, 2 is not fully checked.
@@ -98,7 +118,7 @@ Good:
 
 - you see where the hidden text is and not only a list
 - doesn't need to know the trick (PDF)
-- four formats in one small app, Mac now and hopefully Windows
+- four formats in one free app, for Mac and Windows
 - works offline, the packaged app was tested with the network blocked
 - if a file can't be read completely it says so and never shows as clean
 
@@ -112,7 +132,7 @@ Not so good:
 - Office: no real rendering, so covered text in Word, table styles, conditional formats and SmartArt are guesses or not seen
 - doesn't read text inside pictures, attachments, embedded files, old `.doc` `.ppt` `.xls`, or `.xlsb`
 - the OCR check is slow and makes mistakes
-- 93 MB, because Java comes with it. It's not notarized, so macOS warns if you copy the app to another Mac
+- about 90 MB installed, because Java comes with it, and it isn't signed, so macOS and Windows warn about it
 
 ## Compared with other tools
 
@@ -144,18 +164,27 @@ The app isn't sandboxed, and a bug in PDFBox or Java would still be a bug here. 
 
 Tests: `mvn package`. They make the attack files themselves and also try XML entities, a zip bomb and broken files.
 
-## About lecturers
-
-I made this to understand the trick and to stay safe, not to get around a module's rules on AI. Those still apply whether you find the sentence or not.
-
 ## Status
 
-This is a first prototype (0.1.0). I've only used it on real PDFs so far, including one of my own assessment briefs. Word, PowerPoint and Excel
-have automatic tests, but I still have to try them on my own files. If I find problems I'll fix them in the next versions here on GitHub.
+This is a first prototype (0.1.0). I've only used it on real PDFs so far. Word, PowerPoint and Excel have automatic tests, but I still have to try
+them on my own files. If I find problems I'll fix them in the next versions here on GitHub.
 
-## Not done yet
+## What's next
 
-Rendering Office files, other languages, text in images, testing on Windows, a signed download.
+I'd like this to be a proper free tool that covers as much as the others do, without an account and without sending files anywhere. These are plans,
+they're not in the app yet. Some of the ideas come from looking at what the other tools can do:
+
+- **More formats:** OpenDocument (`.odt` `.odp` `.ods`), HTML, RTF, CSV, plain text and Markdown, e-mails, then the old `.doc` `.ppt` `.xls`
+- **Other languages** and wording that isn't in my list, DocFirewall has 15 languages and a small model that works offline
+- **Text inside pictures**, which needs OCR
+- **Attachments and embedded files**, scanned like any other file
+- **Drawing Office files**, so the picture comparison works there too
+- **Fonts that lie** found without OCR
+- **Checking a whole folder**, and the clipboard like Invixray
+- Testing against the other tools on the same files, so the table above is based on numbers
+- A signed download, if I can get a developer account
+
+Tell me in an [issue](https://github.com/OguzCayir/PageVerso/issues) which one would help you most.
 
 ## Bugs and ideas
 
@@ -164,7 +193,7 @@ Open an [issue](https://github.com/OguzCayir/PageVerso/issues) or a pull request
 ## Credits
 
 [Apache PDFBox](https://pdfbox.apache.org) reads and draws the PDFs, [OpenJFX](https://openjfx.io) and [AtlantaFX](https://github.com/mkpaz/atlantafx) make the window, [Tesseract](https://github.com/tesseract-ocr/tesseract) is the optional OCR.
-They have their own licences.
+They have their own licences, see [THIRD-PARTY.txt](THIRD-PARTY.txt).
 
 I built this with help from Claude (Anthropic). I came up with the idea and decided what it should do.
 
