@@ -13,6 +13,7 @@ public class Report {
             sb.append("  [").append(f.severity).append("] ").append(f.title).append(" - ").append(UnicodeCheck.printable(f.place)).append('\n');
             if (f.aimedAtAi()) sb.append("      looks like it's for an AI: ").append(String.join(", ", f.signals)).append('\n');
             if (!f.text.isEmpty()) sb.append("      \"").append(PdfScanner.shorten(UnicodeCheck.printable(f.text), 300)).append("\"\n");
+            if (f.decoded != null) sb.append("      decoded (").append(f.decoded.how()).append("): \"").append(PdfScanner.shorten(UnicodeCheck.printable(f.decoded.text()), 500)).append("\"\n");
             sb.append("      ").append(UnicodeCheck.printable(f.why)).append('\n');
         }
         return sb.toString();
@@ -31,6 +32,7 @@ public class Report {
             sb.append("<div class=\"f ").append(f.severity).append("\"><b>").append(esc(f.title)).append("</b> <small>").append(f.severity).append(", ").append(esc(f.place)).append("</small>");
             if (f.aimedAtAi()) sb.append("<p>Looks like it's for an AI: ").append(esc(String.join(", ", f.signals))).append("</p>");
             if (!f.text.isEmpty()) sb.append("<pre>").append(esc(f.text)).append("</pre>");
+            if (f.decoded != null) sb.append("<p>Decoded, ").append(esc(f.decoded.how())).append(":</p><pre>").append(esc(f.decoded.text())).append("</pre>");
             sb.append("<p>").append(esc(f.why)).append("</p><small>Could also be: ").append(esc(f.innocent)).append("</small></div>");
         }
         sb.append("<p><small>LurkText flags things to look at. It can miss things and it can be wrong, so this doesn't show that a file is safe. "
@@ -49,7 +51,7 @@ public class Report {
                 Finding f = r.findings.get(i);
                 sb.append(i > 0 ? "," : "").append("\n  {\"severity\":").append(q(f.severity.name())).append(",\"title\":").append(q(f.title))
                         .append(",\"place\":").append(q(f.place)).append(",\"aimedAtAi\":").append(f.aimedAtAi())
-                        .append(",\"text\":").append(q(f.text)).append(",\"why\":").append(q(f.why)).append("}");
+                        .append(",\"text\":").append(q(f.text)).append(",\"decoded\":").append(q(f.decoded == null ? "" : f.decoded.text())).append(",\"why\":").append(q(f.why)).append("}");
             }
             sb.append("]}");
         }

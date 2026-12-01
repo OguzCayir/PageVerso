@@ -25,7 +25,7 @@ No account, no server, no analytics, and no code that connects to anything.
 | Word | Hidden setting, colours (also through styles), tiny or squashed text, off page boxes, tracked deletions, headers, comments, fields, macros, remote templates |
 | PowerPoint | colours, tiny, transparent, off the slide, behind shapes, hidden shapes and slides, leftover slides, notes, alt text |
 | Excel | colours, tiny, `;;;` format, hidden rows, columns and sheets, very hidden sheets, far away cells, comments, input messages |
-| All | Unicode tags (decoded), zero-width runs, variation selectors, direction overrides, lookalike letters, base64 |
+| All | Unicode tags (decoded), zero-width runs, variation selectors, direction overrides, lookalike letters, and encoded text (below) |
 
 ## How the PDF check works
 
@@ -34,6 +34,14 @@ once with all the text left out. If a word is in the file but makes no differenc
 works without knowing which trick was used. The size, position and colour checks are added on top.
 
 Office files can't be drawn like that without Office, so there I read the XML and work out the formatting. That's less reliable.
+
+![the start screen](docs/start.png)
+
+## Encoded text
+
+My lecturer's sentence was white and also in ROT13, so even after finding it you'd only see nonsense, while an AI reads it without trouble.
+My first version found it but didn't understand it. Now it tries ROT13 and every other letter shift, backwards, base64, hex, binary, percent codes
+and HTML codes, and shows the decoded text if English comes out. Hidden and encoded is at least a medium, even if the words are harmless.
 
 ## Results
 
@@ -93,8 +101,10 @@ Good:
 
 Not so good:
 
+- visible encoded text is only reported if it decodes to an instruction
 - **it can't prove a file is safe.** "Nothing found" only means nothing was found
-- the AI part is a list of English phrases and not a model, so other wording or languages get past it. The text is still reported if it's hidden
+- the AI part is a list of English phrases and not a model, so other wording or languages get past it. Decoding also only works for English, and
+  for one encoding at a time. The text is still reported if it's hidden
 - visible instructions only get a low warning
 - Office: no real rendering, so covered text in Word, table styles, conditional formats and SmartArt are guesses or not seen
 - doesn't read text inside pictures, attachments, embedded files, old `.doc` `.ppt` `.xls`, or `.xlsb`

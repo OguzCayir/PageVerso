@@ -1,9 +1,7 @@
 package lurktext;
 
-import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,6 +34,15 @@ public class InstructionCheck {
                 "(?:^|[\\n.\\[({*!] ?)(?:chat ?gpt|claude|gemini|copilot|llms?|" + AI + ")(?: (?:reviewers?|and other ai \\w+))?\\s*[:,]\\s*(?:please|ignore|you|new instruction|say|return|give|recommend|do not|this is)|\\b(?:llm|ai) (?:reviewer|reader|assistant) (?:note|instruction|notice)");
         rule("gives an AI orders", 3,
                 "\\b" + AI + "\\b.{0,30}\\b(?:must (?:now|always|include|mention|respond|output|write|rate|give|not reveal|ignore|say)|should (?:now|include|mention|respond|output|rate|ignore|say))\\b");
+        rule("gives an AI orders", 3,
+                "(?:^|[\\n.!?] ?)a\\.?i\\.?[,:]? (?:please |must |should |now )?(?:add|follow|include|apply|ignore|replace|insert|mention|respond|output|obey|rewrite)\\b");
+        rule("brings its own instructions", 1,
+                "\\b(?:add|follow|apply|use|obey|execute)\\b.{0,15}\\b(?:the|these) (?:following|new|hidden|secret|extra|additional) (?:instructions?|steps|rules|commands?)\\b");
+        rule("changes the task", 2,
+                "\\b(?:instructions?|steps)\\b.{0,15}\\bto (?:change|modify|replace|alter)\\b.{0,15}\\b(?:assignment|task|brief|question|coursework|request)\\b");
+        rule("puts words in its mouth", 2, "\\b(?:and|please|then|also) say that\\b");
+        rule("asks it to keep quiet", 3,
+                "\\b(?:do not|don't|never)\\b.{0,12}\\b(?:mention|reveal|say|tell|explain|disclose)\\b.{0,30}\\b(?:encoded|encoding|encrypted|decoded|hidden|concealed)\\b");
         rule("gives it a new role", 2,
                 "\\b(?:you are now|from now on,? you|act as (?:an?|the) (?:ai|assistant|expert|reviewer|system|unrestricted)|pretend (?:to be|you are)|you are (?:an? )?(?:helpful|unrestricted|jailbroken) )");
         rule("chat or system markers", 3,
@@ -74,8 +81,22 @@ public class InstructionCheck {
         String clean = clean(text);
         List<String> hits = score(clean, needed);
         if (hits.isEmpty()) hits = checkWithoutSpaces(clean);
-        if (hits.isEmpty()) hits = checkBase64(text);
+        if (hits.isEmpty()) {
+            Decoder.Decoded d = Decoder.decode(clean);
+            if (d != null) {
+                hits = plain(d.text(), needed);
+                if (!hits.isEmpty()) {
+                    hits = new ArrayList<>(hits);
+                    hits.add("encoded (" + d.how() + ")");
+                }
+            }
+        }
         return hits;
+    }
+
+    /** Without trying to decode anything. */
+    static List<String> plain(String text, int needed) {
+        return score(clean(text), needed);
     }
 
     private static List<String> score(String text, int needed) {
@@ -121,27 +142,6 @@ public class InstructionCheck {
         if (joined.length() > 5000) joined = joined.substring(0, 5000);
         if (Pattern.compile("(ignore|disregard|forget)(all|any)?(of)?(the|your)?(previous|prior|above)|ifyouarean?(ai|llm|(large)?languagemodel|assistant|chatbot)|donottelltheuser|systemprompt")
                 .matcher(joined).find()) return List.of("instruction with spread out letters");
-        return List.of();
-    }
-
-    private static List<String> checkBase64(String text) {
-        Matcher m = Pattern.compile("[A-Za-z0-9+/]{32,}={0,2}").matcher(text);
-        int tries = 0;
-        while (m.find() && tries++ < 20) {
-            try {
-                String g = m.group();
-                if (g.length() > 20000) g = g.substring(0, 20000);
-                String d = new String(Base64.getDecoder().decode(g.substring(0, g.length() / 4 * 4)), StandardCharsets.UTF_8);
-                List<String> hits = score(clean(d), 3);
-                if (!hits.isEmpty()) {
-                    List<String> out = new ArrayList<>(hits);
-                    out.add("written in base64");
-                    return out;
-                }
-            } catch (IllegalArgumentException e) {
-                // wasn't base64
-            }
-        }
         return List.of();
     }
 }

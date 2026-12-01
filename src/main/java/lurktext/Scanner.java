@@ -39,7 +39,7 @@ public class Scanner {
             } else if (data.length > 8 && (data[0] & 255) == 0xD0 && (data[1] & 255) == 0xCF) {
                 r.notChecked.add("This is an old Office file or a password protected one, save it as .docx, .pptx or .xlsx without a password");
             } else {
-                r.notChecked.add("Not a PDF, Word, PowerPoint or Excel file");
+                r.notChecked.add("This format isn't supported. It works with PDF, Word (.docx), PowerPoint (.pptx) and Excel (.xlsx)");
             }
         } catch (InvalidPasswordException e) {
             r.notChecked.add("It needs a password");

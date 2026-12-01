@@ -144,10 +144,14 @@ public class App extends Application {
         Label ocrNote = new Label(hasOcr ? "Slower. Used for the next PDFs you open." : "Needs Tesseract, see the readme.");
         ocrNote.getStyleClass().add("hint");
         ocrNote.setWrapText(true);
+        Label formats = new Label("PDF, Word (.docx), PowerPoint (.pptx) and Excel (.xlsx)");
+        formats.getStyleClass().add("hint");
+        formats.setWrapText(true);
+        formats.setMinHeight(Region.USE_PREF_SIZE);
         Label offline = new Label("Files stay on this computer.");
         offline.getStyleClass().add("hint");
 
-        VBox box = new VBox(14, top, add, files, new VBox(3, ocr, ocrNote), offline);
+        VBox box = new VBox(14, top, new VBox(6, add, formats), files, new VBox(3, ocr, ocrNote), offline);
         box.getStyleClass().add("sidebar");
         box.setPrefWidth(236);
         return box;
@@ -199,11 +203,16 @@ public class App extends Application {
         t.getStyleClass().add("welcome-title");
         Label s = new Label("See the text that's in the file but not on the page.");
         s.getStyleClass().add("welcome-text");
-        Label types = new Label("PDF   Word   PowerPoint   Excel");
-        types.getStyleClass().add("hint");
+        HBox types = new HBox(10, format("PDF", ".pdf"), format("Word", ".docx .docm .dotx .dotm"),
+                format("PowerPoint", ".pptx .pptm .ppsx .potx"), format("Excel", ".xlsx .xlsm .xltx .xltm"));
+        types.setAlignment(Pos.CENTER);
+        Label not = new Label("Not supported: old .doc .ppt .xls, .xlsb, Pages, Keynote, Numbers, OpenDocument, pictures and files with a password");
+        not.getStyleClass().add("hint");
+        not.setWrapText(true);
+        not.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         Button b = new Button("Choose a file");
         b.setOnAction(e -> choose());
-        VBox v = new VBox(12, logo, t, s, b, types);
+        VBox v = new VBox(14, logo, t, s, b, types, not);
         v.setAlignment(Pos.CENTER);
         v.getStyleClass().add("drop");
         StackPane p = new StackPane(v);
@@ -211,12 +220,25 @@ public class App extends Application {
         return p;
     }
 
+    private Node format(String name, String endings) {
+        Label n = new Label(name), e = new Label(endings);
+        n.getStyleClass().add("card-title");
+        e.getStyleClass().add("hint");
+        e.setWrapText(true);
+        e.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        VBox v = new VBox(3, n, e);
+        v.setAlignment(Pos.TOP_CENTER);
+        v.setPrefWidth(140);
+        v.getStyleClass().add("format");
+        return v;
+    }
+
     // ---- opening and scanning ----
 
     private void choose() {
         FileChooser fc = new FileChooser();
         fc.setTitle("Open documents");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.docx", "*.docm", "*.dotx",
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF, Word, PowerPoint, Excel", "*.pdf", "*.docx", "*.docm", "*.dotx",
                 "*.dotm", "*.pptx", "*.pptm", "*.ppsx", "*.potx", "*.xlsx", "*.xlsm", "*.xltx", "*.xltm"));
         fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("All files", "*"));
         List<File> l = fc.showOpenMultipleDialog(stage);
@@ -330,7 +352,8 @@ public class App extends Application {
             cards.getChildren().add(card(f));
         }
         if (r.findings.isEmpty()) {
-            Label l = new Label("No hidden text or AI instructions were found. That doesn't prove the file is safe, some tricks can get past this.");
+            Label l = new Label(r.notChecked.isEmpty() ? "No hidden text or AI instructions were found. That doesn't prove the file is safe, some tricks can get past this."
+                    : "Nothing was found, but not everything could be checked, so this says nothing about the file.");
             l.setWrapText(true);
             l.getStyleClass().add("card");
             l.setMaxWidth(Double.MAX_VALUE);
@@ -384,6 +407,15 @@ public class App extends Application {
             l.getStyleClass().add("quote");
             l.setMaxWidth(Double.MAX_VALUE);
             v.getChildren().add(l);
+        }
+        if (f.decoded != null) {
+            Label how = new Label("Decoded, " + f.decoded.how());
+            how.getStyleClass().add("decoded-title");
+            Label l = new Label(PdfScanner.shorten(UnicodeCheck.printable(f.decoded.text()), 700));
+            l.setWrapText(true);
+            l.getStyleClass().addAll("quote", "decoded");
+            l.setMaxWidth(Double.MAX_VALUE);
+            v.getChildren().addAll(how, l);
         }
         Label why = new Label(UnicodeCheck.printable(f.why));
         Label inn = new Label("Could also be: " + f.innocent);

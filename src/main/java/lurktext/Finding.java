@@ -23,6 +23,9 @@ public class Finding {
     /** what InstructionCheck matched, empty if it doesn't talk to an AI */
     public final List<String> signals;
 
+    /** what it says if it was encoded, otherwise null */
+    public final Decoder.Decoded decoded;
+
     public Finding(Severity severity, String title, String place, String text, String why, String innocent) {
         this(severity, title, place, text, why, innocent, true);
     }
@@ -36,6 +39,9 @@ public class Finding {
         this.why = why;
         this.innocent = innocent;
         this.signals = InstructionCheck.check(this.text, hidden);
+        this.decoded = Decoder.decode(InstructionCheck.clean(this.text));
+        // hidden and encoded isn't an accident even if the words are harmless
+        if (hidden && decoded != null && severity.compareTo(Severity.MEDIUM) < 0) severity = Severity.MEDIUM;
         // hidden AND aimed at an AI is the case that matters most
         this.severity = hidden && aimedAtAi() ? Severity.HIGH : severity;
     }
