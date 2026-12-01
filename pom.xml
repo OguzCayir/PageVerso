@@ -3,9 +3,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.oguzcayir</groupId>
-  <artifactId>lurktext</artifactId>
+  <artifactId>pageverso</artifactId>
   <version>0.1.0</version>
-  <name>LurkText</name>
+  <name>PageVerso</name>
 
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
@@ -38,7 +38,7 @@
   </dependencies>
 
   <build>
-    <finalName>lurktext</finalName>
+    <finalName>pageverso</finalName>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -57,7 +57,7 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>lurktext.Main</mainClass>
+              <mainClass>pageverso.Main</mainClass>
             </manifest>
             <addMavenDescriptor>false</addMavenDescriptor>
           </archive>

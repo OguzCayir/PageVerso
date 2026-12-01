@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -79,7 +79,7 @@ public class Main {
 
     private static int usage(PrintStream out) {
         out.println("""
-                lurktext FILE...            check files
+                pageverso FILE...            check files
                   --json                    print JSON
                   --ocr                     also compare with Tesseract (PDF, slow)
                   --visible-text            print only the text a person can see

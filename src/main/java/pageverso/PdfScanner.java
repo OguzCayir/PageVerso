@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
@@ -535,7 +535,7 @@ public class PdfScanner {
             String type = d.getNameAsString(COSName.S);
             if ("JavaScript".equals(type) && said.add("js"))
                 result.add(new Finding(Finding.Severity.LOW, "Contains JavaScript", "Document", "",
-                        "The PDF has a script in it. LurkText never runs it.", "Forms that calculate totals."));
+                        "The PDF has a script in it. PageVerso never runs it.", "Forms that calculate totals."));
             if ("Launch".equals(type) && said.add("launch"))
                 result.add(new Finding(Finding.Severity.HIGH, "Tries to start a program", "Document", "",
                         "The PDF has a launch action.", "Very rare in normal documents."));

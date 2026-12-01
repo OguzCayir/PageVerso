@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import static org.junit.jupiter.api.Assertions.*;
 

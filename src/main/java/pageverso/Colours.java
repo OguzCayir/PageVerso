@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 /** Colour maths. Colours are 0xRRGGBB ints, -1 means I don't know. */
 public class Colours {

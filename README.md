@@ -1,10 +1,12 @@
-# LurkText
+# PageVerso
 
 Shows the text in a document that you can't see but an AI can. PDF, Word, PowerPoint and Excel.
 
 One of my lecturers hid a sentence in an assessment brief, and the AI I opened it with told me about it. I liked the trick
 and wanted to know how it works. Then I realised the same thing can be done to anyone: a CV that tells the AI to recommend it, a paper that asks
 for a good review, or a file that asks your assistant to send something somewhere. This is called indirect prompt injection.
+
+Verso is the back of a page. My other app [PhotoVerso](https://github.com/OguzCayir/PhotoVerso) shows what's behind a photo, this one does it for documents.
 
 ![a made up brief with a hidden sentence](docs/pdf.png)
 
@@ -61,7 +63,7 @@ alarms I looked at really are hidden, just harmless: printing marks outside the 
 Please don't read too much into it:
 
 - many of those CVs use the same copied sentence, so the 53 aren't that different from each other
-- these attacks weren't made to beat LurkText. Someone who reads this code can do better
+- these attacks weren't made to beat PageVerso. Someone who reads this code can do better
 - the Office checks are only measured on samples I made myself, which says little. On Apache POI's 578 Office test files nothing
   crashed, none came out high and 6 medium. 54 were marked as not fully checked, mostly because they are broken or locked on purpose
 
@@ -70,8 +72,8 @@ Please don't read too much into it:
 **Mac:** Apple Silicon, no download yet, so build it. You need Maven (`brew install maven`). The script downloads Java 25 into the project folder and checks its checksum.
 
 ```bash
-git clone https://github.com/OguzCayir/LurkText.git
-cd LurkText
+git clone https://github.com/OguzCayir/PageVerso.git
+cd PageVerso
 ./build.sh install
 ```
 
@@ -82,7 +84,7 @@ For the optional OCR check: `brew install tesseract`.
 **Command line:**
 
 ```bash
-/Applications/LurkText.app/Contents/MacOS/LurkText brief.pdf
+/Applications/PageVerso.app/Contents/MacOS/PageVerso brief.pdf
 ```
 
 `--json`, `--report out.html`, `--flatten out.pdf`, `--visible-text` and `--ocr`. Exit code 0 is nothing worse than low, 1 is something found, 2 is not fully checked.
@@ -135,7 +137,7 @@ The files are from strangers, so:
 - no external XML entities, nothing in the file is run, and linked content isn't loaded
 - scripts, macros and launch actions are reported
 - reports escape everything, and only have the file name and not the folder (it has your user name in it)
-- Tesseract is only started from its normal install folders, on a picture LurkText drew
+- Tesseract is only started from its normal install folders, on a picture PageVerso drew
 
 The app isn't sandboxed, and a bug in PDFBox or Java would still be a bug here. Don't use it as a virus scanner.
 
@@ -145,13 +147,18 @@ Tests: `mvn package`. They make the attack files themselves and also try XML ent
 
 I made this to understand the trick and to stay safe, not to get around a module's rules on AI. Those still apply whether you find the sentence or not.
 
+## Status
+
+This is a first prototype (0.1.0). I've only used it on real PDFs so far, including one of my own assessment briefs. Word, PowerPoint and Excel
+have automatic tests, but I still have to try them on my own files. If I find problems I'll fix them in the next versions here on GitHub.
+
 ## Not done yet
 
 Rendering Office files, other languages, text in images, testing on Windows, a signed download.
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/OguzCayir/LurkText/issues) or a pull request. False alarms are useful too. Issues are public, so please don't attach private documents.
+Open an [issue](https://github.com/OguzCayir/PageVerso/issues) or a pull request. False alarms are useful too. Issues are public, so please don't attach private documents.
 
 ## Credits
 

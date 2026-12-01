@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -100,7 +100,7 @@ public class OcrCheck {
     }
 
     private static String run(String exe, BufferedImage img) throws IOException {
-        Path dir = Files.createTempDirectory("lurktext");
+        Path dir = Files.createTempDirectory("pageverso");
         Path out = dir.resolve("out.txt");
         Path png = dir.resolve("page.png");
         try {

@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -164,7 +164,7 @@ public class OfficeFile {
             if (n.contains("/embeddings/")) embedded = true;
         }
         if (macros) result.add(new Finding(Finding.Severity.MEDIUM, "Contains macros", "Document", "",
-                "Macros are programs that can run when you open the file. LurkText never runs them.",
+                "Macros are programs that can run when you open the file. PageVerso never runs them.",
                 "Some spreadsheets and templates need them."));
         if (embedded) result.add(new Finding(Finding.Severity.LOW, "Has embedded files", "Document", "",
                 "Other files are stored inside this one and weren't checked.", "Charts usually have a small workbook inside."));
@@ -182,7 +182,7 @@ public class OfficeFile {
                 boolean local = !t.matches("(?i)(https?|ftp|\\\\\\\\|file:/+[^/:]+\\.).*");
                 result.add(new Finding(bad && !local ? Finding.Severity.MEDIUM : Finding.Severity.INFO,
                         "Links to something outside the file", "Document", local ? "" : PdfScanner.shorten(t, 200),
-                        "A " + type + " is loaded from somewhere else when the file is opened. LurkText doesn't load it.",
+                        "A " + type + " is loaded from somewhere else when the file is opened. PageVerso doesn't load it.",
                         "Company templates and linked pictures."));
             }
         }

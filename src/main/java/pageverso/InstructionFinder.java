@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 /** Finds the part of a longer text that set off InstructionCheck, so the report doesn't show a whole page. */
 public class InstructionFinder {

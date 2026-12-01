@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;

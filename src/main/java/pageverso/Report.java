@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class Report {
     public static String html(ScanResult r) {
         StringBuilder sb = new StringBuilder("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">"
                 + "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">"
-                + "<title>LurkText report</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;color:#1f2430}"
+                + "<title>PageVerso report</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;color:#1f2430}"
                 + ".f{border:1px solid #dde;border-left:5px solid #999;border-radius:8px;padding:12px 16px;margin:12px 0}"
                 + ".HIGH{border-left-color:#d1242f}.MEDIUM{border-left-color:#d4780a}.LOW{border-left-color:#b59a00}"
                 + "pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6f8;padding:10px;border-radius:6px}small{color:#667}</style>");
@@ -35,7 +35,7 @@ public class Report {
             if (f.decoded != null) sb.append("<p>Decoded, ").append(esc(f.decoded.how())).append(":</p><pre>").append(esc(f.decoded.text())).append("</pre>");
             sb.append("<p>").append(esc(f.why)).append("</p><small>Could also be: ").append(esc(f.innocent)).append("</small></div>");
         }
-        sb.append("<p><small>LurkText flags things to look at. It can miss things and it can be wrong, so this doesn't show that a file is safe. "
+        sb.append("<p><small>PageVerso flags things to look at. It can miss things and it can be wrong, so this doesn't show that a file is safe. "
                 + "The quoted text comes from the document, don't paste it into an AI.</small></p></html>");
         return sb.toString();
     }

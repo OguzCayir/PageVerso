@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.io.File;
 import java.io.IOException;
@@ -85,7 +85,7 @@ public class App extends Application {
         main.getChildren().setAll(welcome());
 
         Scene scene = new Scene(root, 1240, 800);
-        scene.getStylesheets().add(getClass().getResource("/lurktext/style.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/pageverso/style.css").toExternalForm());
         scene.setOnDragOver(e -> {
             if (e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
         });
@@ -97,7 +97,7 @@ public class App extends Application {
         });
         scene.getAccelerators().put(KeyCombination.keyCombination("Shortcut+O"), this::choose);
 
-        stage.setTitle("LurkText");
+        stage.setTitle("PageVerso");
         for (int s : new int[]{32, 128, 512}) stage.getIcons().add(icon(s));
         stage.setMinWidth(900);
         stage.setMinHeight(560);
@@ -106,7 +106,7 @@ public class App extends Application {
     }
 
     private Image icon(int size) {
-        return new Image(getClass().getResourceAsStream("/lurktext/icon.png"), size, size, true, true);
+        return new Image(getClass().getResourceAsStream("/pageverso/icon.png"), size, size, true, true);
     }
 
     private void theme(ColorScheme c) {
@@ -122,7 +122,7 @@ public class App extends Application {
         ImageView logo = new ImageView(icon(56));
         logo.setFitWidth(26);
         logo.setFitHeight(26);
-        Label name = new Label("LurkText");
+        Label name = new Label("PageVerso");
         name.getStyleClass().add("brand");
         HBox top = new HBox(9, logo, name);
         top.setAlignment(Pos.CENTER_LEFT);

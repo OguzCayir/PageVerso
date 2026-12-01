@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;

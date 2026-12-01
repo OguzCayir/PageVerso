@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -19,7 +19,7 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 public class Flatten {
 
     public static void flatten(byte[] data, Path out) throws IOException {
-        Path tmp = Files.createTempFile(out.toAbsolutePath().getParent(), ".lurktext", ".tmp");
+        Path tmp = Files.createTempFile(out.toAbsolutePath().getParent(), ".pageverso", ".tmp");
         try (PDDocument in = Loader.loadPDF(data); PDDocument made = new PDDocument()) {
             if (in.getNumberOfPages() > PdfScanner.MAX_PAGES) throw new IOException("More than " + PdfScanner.MAX_PAGES + " pages");
             PDFRenderer renderer = new PDFRenderer(in);

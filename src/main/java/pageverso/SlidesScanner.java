@@ -1,10 +1,10 @@
-package lurktext;
+package pageverso;
 
-import static lurktext.OfficeFile.all;
-import static lurktext.OfficeFile.attr;
-import static lurktext.OfficeFile.kid;
-import static lurktext.OfficeFile.kids;
-import static lurktext.OfficeFile.num;
+import static pageverso.OfficeFile.all;
+import static pageverso.OfficeFile.attr;
+import static pageverso.OfficeFile.kid;
+import static pageverso.OfficeFile.kids;
+import static pageverso.OfficeFile.num;
 
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;

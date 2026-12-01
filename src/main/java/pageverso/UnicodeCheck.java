@@ -1,4 +1,4 @@
-package lurktext;
+package pageverso;
 
 import java.util.ArrayList;
 import java.util.List;
