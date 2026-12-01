@@ -31,7 +31,8 @@ Try to open it once, then go to System Settings > Privacy & Security and press *
 Those warnings mean Apple and Microsoft haven't checked the app. The files are built by GitHub from the code here
 ([release.yml](.github/workflows/release.yml)) and their checksums are in `SHA256SUMS.txt`. If you'd rather not trust that, build it yourself (below).
 
-I only have an Apple Silicon Mac. The Intel and Windows versions are installed, started and tested on sample files by GitHub, but nobody has used them by hand yet.
+I only have an Apple Silicon Mac. GitHub installs the Windows version, starts it and tries it on the sample files. The Intel version was started through Rosetta on my Mac.
+Nobody has used those two properly yet, so tell me if something looks wrong.
 
 For the optional OCR check you also need [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html).
 
